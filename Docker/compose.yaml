@@ -9,10 +9,22 @@ services:
 
     labels:
       - "traefik.enable=true"
+      - "traefik.http.services.bmm.loadbalancer.server.port=80"
+
+      # The site itself, on HTTPS.
       - "traefik.http.routers.bmm.rule=Host(`bmm.petidev.hu`)"
       - "traefik.http.routers.bmm.entrypoints=websecure"
       - "traefik.http.routers.bmm.tls.certresolver=le"
-      - "traefik.http.services.bmm.loadbalancer.server.port=80"
+      - "traefik.http.routers.bmm.service=bmm"
+
+      # Without this, plain HTTP has no router on the web entrypoint and Traefik
+      # answers 404 instead of sending the visitor to HTTPS.
+      - "traefik.http.routers.bmm-http.rule=Host(`bmm.petidev.hu`)"
+      - "traefik.http.routers.bmm-http.entrypoints=web"
+      - "traefik.http.routers.bmm-http.service=bmm"
+      - "traefik.http.routers.bmm-http.middlewares=bmm-https"
+      - "traefik.http.middlewares.bmm-https.redirectscheme.scheme=https"
+      - "traefik.http.middlewares.bmm-https.redirectscheme.permanent=true"
 
 networks:
   proxy:
