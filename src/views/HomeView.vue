@@ -4,6 +4,8 @@ import { RouterLink } from "vue-router";
 import AmbientBackground from "@/components/AmbientBackground.vue";
 import AppMockup from "@/components/mockup/AppMockup.vue";
 import BmmIcon from "@/components/bmm/BmmIcon.vue";
+import CyclingWord from "@/components/CyclingWord.vue";
+import { GAMES } from "@/components/mockup/mockData";
 import iconUrl from "@/assets/BMM/icon.png";
 import vueLogoUrl from "@/assets/tech/vue.svg";
 
@@ -14,6 +16,19 @@ import vueLogoUrl from "@/assets/tech/vue.svg";
   question, and deploys, before deciding whether to download anything. Nothing there
   touches a file.
 */
+
+/*
+  The headline names one game at a time. The six titles come from the same list the game
+  picker of the mockup reads, so the two can never disagree about what the application
+  supports.
+*/
+
+/*
+  The accessible headline. It says the whole thing once, because a name that rewrites
+  itself every two seconds is unreadable to a screen reader.
+*/
+const SHORT_NAMES = GAMES.map((game) => game.replace("Need for Speed ", ""));
+const HEADLINE = `A mod manager for the six Black Box Need for Speed games: ${SHORT_NAMES.slice(0, -1).join(", ")}, and ${SHORT_NAMES.at(-1)}.`;
 const POINTS = [
   {
     icon: "folder",
@@ -66,22 +81,39 @@ const POINTS = [
           </div>
 
           <div class="flex flex-wrap items-center gap-3">
+            <!--
+              rel goes with target. Without noopener the releases page gets a handle on
+              this window through window.opener and can navigate it.
+            -->
             <a
-              href="https://github.com/PeterKelemen2/blackbox_mod_manager/releases"
+              href="https://github.com/PeterKelemen2/BlackBoxModManager/releases"
+              target="_blank"
+              rel="noopener noreferrer"
               class="inline-flex min-h-9 items-center rounded-bmm border border-accent bg-accent px-4 text-body font-semibold text-on-accent transition-colors hover:border-accent-hover hover:bg-accent-hover"
               >Download for Windows</a
             >
-            <RouterLink
+            <!-- <RouterLink
               to="/components"
               class="inline-flex min-h-9 items-center rounded-bmm border border-border-default bg-surface-raised px-4 text-body text-text-primary transition-colors hover:bg-surface-hover"
               >Component library</RouterLink
-            >
+            > -->
           </div>
         </div>
 
-        <h1 class="max-w-[34ch] text-3xl leading-tight font-semibold text-text-primary">
-          A mod manager for the six Black Box
-          <span class="text-accent">Need for Speed</span> games.
+        <!--
+          One row, and the title on it turns. The box the title cycles in is already as
+          wide as the longest of the six, so no game name reflows the line.
+
+          <b>The step down below md is not decoration.</b> The title never wraps, so the
+          headline cannot be narrower than the longest one — 28 characters — and at the
+          larger size that runs past the content width of a phone.
+        -->
+        <h1 class="text-2xl leading-tight font-semibold text-text-primary md:text-3xl">
+          <span class="sr-only">{{ HEADLINE }}</span>
+          <span aria-hidden="true">
+            A mod manager for
+            <CyclingWord :words="GAMES" class="text-accent" />
+          </span>
         </h1>
 
         <p class="max-w-[86ch] text-base leading-normal text-text-secondary">
