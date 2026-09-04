@@ -6,14 +6,19 @@ on:
       - prod
     paths:
       - "src/**"
+      - "public/**"
+      - "index.html"
       - "package.json"
-      - "package-lock.json"
-      - "Dockerfile"
-      - "compose.yaml"
+      - "bun.lock"
+      - "vite.config.js"
+      - "tailwind.config.js"
+      - "postcss.config.js"
+      - "Docker/**"
       - ".github/workflows/**"
   workflow_dispatch:
 
 permissions:
+  contents: read
   packages: write
 
 jobs:
@@ -42,6 +47,8 @@ jobs:
       - name: Build & push
         uses: docker/build-push-action@v5
         with:
+          context: .
+          file: Docker/Dockerfile
           push: true
           cache-from: type=gha
           cache-to: type=gha,mode=max
@@ -51,22 +58,32 @@ jobs:
 
       - name: Deploy via SSH
         uses: appleboy/ssh-action@v1.0.3
+        env:
+          BRANCH: ${{ github.ref_name }}
+          GHCR_USERNAME: ${{ secrets.GHCR_USERNAME }}
+          GHCR_TOKEN: ${{ secrets.GHCR_TOKEN }}
         with:
           host: ${{ secrets.VPS_HOST }}
           username: ${{ secrets.VPS_USER }}
           key: ${{ secrets.VPS_SSH_KEY }}
-          envs: RELEASE_VERSION,REPO
+          envs: RELEASE_VERSION,REPO,BRANCH,GHCR_USERNAME,GHCR_TOKEN
           script: |
-            mkdir -p ~/repos/cv-site
-            cd ~/repos/cv-site
+            set -e
+
+            mkdir -p ~/repos/bmm-web
+            cd ~/repos/bmm-web
 
             if [ ! -d .git ]; then
-              git clone https://github.com/${{ github.repository }} .
+              git clone --branch "$BRANCH" https://github.com/${{ github.repository }} .
             else
-              git pull origin main
+              git fetch origin "$BRANCH"
+              git checkout "$BRANCH"
+              git reset --hard "origin/$BRANCH"
             fi
 
-            docker login ghcr.io -u ${{ secrets.GHCR_USERNAME }} -p ${{ secrets.GHCR_TOKEN }}
+            cd Docker
+
+            echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GHCR_USERNAME" --password-stdin
 
             docker compose pull
 
