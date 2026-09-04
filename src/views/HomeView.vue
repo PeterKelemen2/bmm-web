@@ -90,7 +90,7 @@ const POINTS = [
 
         <AppMockup class="mx-auto" />
 
-        <p class="max-w-[70ch] text-body leading-relaxed text-text-secondary">
+        <p class="text-body leading-relaxed text-text-secondary">
           Try the drag handle on the left of a row, the toggle beside it, the
           <span class="text-text-primary">+</span> button to watch an import land, and then
           <span class="text-success">Deploy</span> — the log tab records everything you do, the same

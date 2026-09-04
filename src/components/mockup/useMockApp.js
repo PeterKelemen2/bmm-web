@@ -108,7 +108,7 @@ export function createMockApp() {
 
     mods: clone(MODS),
     imports: [],
-    selectedId: "widescreen",
+    selectedId: "display",
 
     variants: clone(VARIANTS),
     settings: withShippedValues(SETTINGS_FILES),
@@ -198,7 +198,7 @@ export function createMockApp() {
     if (state.busy) return;
     importSeed += 1;
     const id = `import-${importSeed}`;
-    const name = source === "folder" ? "NFSMW-CustomLiveries" : "NFSMW-TrafficDensity-v2";
+    const name = source === "folder" ? "LiveryLab-Pack1" : "TrafficTuner-v2";
     state.imports.push({ id, name, line: "Queued.", percent: 0 });
     note(`Import started from ${source === "folder" ? "a folder" : "an archive"}: ${name}.`);
 

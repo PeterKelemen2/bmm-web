@@ -149,7 +149,7 @@ const TABS = [
 
 const ROW = {
   id: "demo",
-  name: "NFSMostWanted.WidescreenFix",
+  name: "AsphaltFix.DisplayPatch",
   kind: "Asi",
   game: "MostWanted",
   files: 4,
@@ -161,7 +161,7 @@ const ROW = {
 const CONTAINER_ROW = {
   ...ROW,
   id: "demo2",
-  name: "NFSMWUHUD11302024a",
+  name: "HudForge08152025b",
   kind: "Binary",
   files: 1205,
   size: "1066 MB",
@@ -169,7 +169,7 @@ const CONTAINER_ROW = {
 };
 
 const IMPORT = {
-  name: "NFSMW-TrafficDensity-v2",
+  name: "TrafficTuner-v2",
   line: "Unpacking 71 of 96 entries…",
   percent: 52,
 };
@@ -379,7 +379,7 @@ function toggleBusy() {
           <SpecRow label="Check box and radio button">
             <BmmCheckbox v-model="demo.checkOn" label="On" />
             <BmmCheckbox v-model="demo.checkOff" label="Text" />
-            <BmmCheckbox :model-value="true" label="NFSMWRV-1024x-Advanced" strong disabled />
+            <BmmCheckbox :model-value="true" label="RoadVista-2048x-Deluxe" strong disabled />
             <span class="w-4" />
             <BmmRadio v-model="demo.radio" name="lib-appearance" value="off" label="Off" />
             <BmmRadio v-model="demo.radio" name="lib-appearance" value="corner" label="Corner" />
@@ -425,7 +425,7 @@ function toggleBusy() {
               width-class="w-[220px]"
             />
             <BmmSelect
-              :model-value="'1024x'"
+              :model-value="'2048x'"
               :options="['1024x', '2048x', 'Keep the vanilla files']"
               width-class="w-[160px]"
             />
@@ -547,29 +547,29 @@ function toggleBusy() {
           <SpecRow label="Import row — not a mod until the store holds it" stack>
             <BmmImportRow :item="IMPORT" />
             <BmmImportRow
-              :item="{ name: 'NFSMW-CustomLiveries', line: 'Reading the archive…', percent: null }"
+              :item="{ name: 'LiveryLab-Pack1', line: 'Reading the archive…', percent: null }"
             />
           </SpecRow>
 
           <SpecRow label="List row — the variant, loader, and folder lists" stack>
             <BmmListRow>
-              <BmmCheckbox :model-value="true" strong label="Advanced 1024x textures" />
+              <BmmCheckbox :model-value="true" strong label="Deluxe 2048x surfaces" />
               <p class="mt-1 ml-5 text-hint text-text-secondary">
                 Road texture resolution, replace the roadside props.
               </p>
             </BmmListRow>
             <BmmListRow last>
               <p class="text-body font-bold text-text-primary">vorbisFile.dll</p>
-              <p class="mt-0.5 text-body text-text-primary">NFSMostWanted.WidescreenFix</p>
+              <p class="mt-0.5 text-body text-text-primary">AsphaltFix.DisplayPatch</p>
               <p class="mt-0.5 text-hint text-text-secondary">
-                ASI Loader 1.5 · 246 KB · the file the game directory holds now.
+                ASI loader build 1.5 · 246 KB · the file the game directory holds now.
               </p>
             </BmmListRow>
           </SpecRow>
 
           <SpecRow label="An options row — key, marker, editor, and the way back">
             <span class="min-w-[90px] flex-1 text-body text-text-primary"
-              >HudAspectRatioConstraint</span
+              >HudRatioLock</span
             >
             <BmmHelpMarker text="Auto, or a ratio such as 16:9. Auto reads the window." />
             <div class="w-[130px]"><BmmTextBox :model-value="'Auto'" /></div>
@@ -649,8 +649,8 @@ function toggleBusy() {
                 :lines="[
                   '08:46:51  Deploy started. Staging into D:/BMM/workspace/staging.',
                   '08:46:51  Vanilla baseline verified. 3417 files, 2.1 GB.',
-                  '08:47:14  NFSMostWanted.WidescreenFix — 4 files linked.',
-                  '08:47:38  NFSMWRV-1024x-Advanced — 255 files through the container engine.',
+                  '08:47:14  AsphaltFix.DisplayPatch — 4 files linked.',
+                  '08:47:38  RoadVista-2048x-Deluxe — 255 files through the container engine.',
                   '08:48:11  Staging swapped into place. 17 files from mods.',
                 ]"
               />
@@ -664,9 +664,9 @@ function toggleBusy() {
               <BmmLogList
                 tone="conflict"
                 :lines="[
-                  'FrontEnd/FrontB.bun — NFSMWUHUD11302024a overrides NFSMWRV-1024x-Advanced',
-                  'CARS/GTO/TEXTURE.BIN — NFSMWRV-1024x-Advanced overrides 4c35cb-NFS HD Content Support',
-                  'GLOBAL/GlobalB.lzc — NFSMWUHUD11302024a overrides NFSMWRV-1024x-Advanced',
+                  'FrontEnd/FrontB.bun — HudForge08152025b overrides RoadVista-2048x-Deluxe',
+                  'CARS/GTO/TEXTURE.BIN — RoadVista-2048x-Deluxe overrides 9fd21a-Chrome Texture Support',
+                  'GLOBAL/GlobalB.lzc — HudForge08152025b overrides RoadVista-2048x-Deluxe',
                 ]"
               />
             </div>
@@ -682,7 +682,7 @@ function toggleBusy() {
         >
           <SpecRow label="Confirm and message" stack>
             <BmmDialog>
-              Remove NFSMWRV-1024x-Advanced from the store and delete its 255 files? The profile
+              Remove RoadVista-2048x-Deluxe from the store and delete its 255 files? The profile
               keeps its order, and a revert does not bring the mod back.
               <template #actions>
                 <BmmButton class="min-w-25!">Yes</BmmButton>
