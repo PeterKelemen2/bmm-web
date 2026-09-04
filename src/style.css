@@ -1,16 +1,134 @@
 @import "tailwindcss";
 
-:root {
-}
+/*
+  The BMM design tokens. One name per role, never per value — the same rule the WPF
+  app follows in src/BlackboxModManager.App/Theme/Colors.xaml. Every value below is a
+  literal copy of that file, of Metrics.xaml, or of Typography.xaml, so the mockup and
+  the component library read the same as the real window.
+*/
+@theme {
+  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
 
-@layer base {
-  * {
-    @apply font-sans;
-  }
+  /* Colors.xaml */
+  --color-surface-base: #16181d;
+  --color-surface-raised: #1e2127;
+  --color-surface-overlay: #262a32;
+  --color-surface-hover: #2e333d;
+  --color-surface-pressed: #383e4a;
+
+  /* SurfaceRaised with its alpha lowered, so a hero image shows through a card. */
+  --color-surface-translucent: #1e2127bf;
+
+  --color-border-default: #333944;
+  --color-border-strong: #4a5261;
+
+  --color-text-primary: #e6e9ef;
+  --color-text-secondary: #a0a8b6;
+  --color-text-disabled: #6b7280;
+
+  --color-accent: #4c8dff;
+  --color-accent-hover: #669eff;
+  --color-accent-pressed: #3a78e0;
+
+  --color-success: #3fb950;
+  --color-success-hover: #57c767;
+  --color-success-pressed: #2f9c3e;
+  --color-success-subtle: #1b2c1f;
+
+  --color-danger: #e5534b;
+  --color-danger-hover: #f0665e;
+  --color-danger-pressed: #c7423b;
+  --color-danger-subtle: #2c1d1d;
+
+  --color-warning: #d29922;
+
+  --color-on-accent: #0b0d11;
+
+  /* Metrics.xaml — RadiusSmall, RadiusDefault, RadiusCard */
+  --radius-bmm-sm: 4px;
+  --radius-bmm: 6px;
+  --radius-bmm-card: 10px;
+
+  /* Metrics.xaml — FontSizeSmall, FontSizeBody, FontSizeHeading */
+  --text-hint: 11px;
+  --text-body: 13px;
+  --text-heading: 15px;
 }
 
 html {
+  color-scheme: dark;
   scroll-behavior: smooth;
+  font-family: var(--font-sans);
+  color: var(--color-text-primary);
+}
+
+/*
+  The WPF window renders text with TextFormattingMode Ideal and TextRenderingMode
+  Grayscale. Grayscale antialiasing is the closest a browser gets to that.
+*/
+body {
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/*
+  The scrollbar of Theme/Controls.xaml. A 10 pixel track with no arrows, a BorderStrong
+  thumb on RadiusSmall corners, and two brighter states. Firefox takes the two-value
+  `scrollbar-color` and ignores the rest.
+*/
+.bmm-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-border-strong) transparent;
+}
+
+.bmm-scroll::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+.bmm-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.bmm-scroll::-webkit-scrollbar-thumb {
+  background: var(--color-border-strong);
+  border-radius: var(--radius-bmm-sm);
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+
+.bmm-scroll::-webkit-scrollbar-thumb:hover {
+  background: var(--color-text-disabled);
+  background-clip: content-box;
+}
+
+.bmm-scroll::-webkit-scrollbar-thumb:active {
+  background: var(--color-text-secondary);
+  background-clip: content-box;
+}
+
+.bmm-scroll::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+/*
+  While a mod row is being dragged. The class goes on the root element, because the
+  pointer leaves the list and both rules have to hold wherever it lands.
+
+  The selection rule is the one that matters: a pointer that travels across the row name
+  and the summary line highlights both, and the highlight then stays behind the floating
+  copy for the rest of the drag. The press handler also calls preventDefault, and this
+  covers the text the pointer reaches after that.
+
+  One cursor for the whole drag, the same as ModList_GiveFeedback in the WPF app, which
+  pins it because the default drag cursors flicker between move and no-drop as the
+  pointer crosses a surface that takes no drop.
+*/
+.bmm-dragging,
+.bmm-dragging * {
+  user-select: none !important;
+  cursor: grabbing !important;
 }
 
 /* Scroll-reveal: hidden until the `reveal-in` class is applied */
@@ -30,9 +148,24 @@ html {
 
 /* Monospace accent helper */
 .mono-kicker {
-  font-family: "JetBrains Mono", monospace;
+  font-family: var(--font-mono);
   letter-spacing: 0.08em;
   text-transform: uppercase;
+}
+
+/*
+  The spinner of the deploy and revert buttons. The WPF version steps 45 degrees eight
+  times per second, because a continuous turn asks the software rasterizer of Wine for a
+  repaint on every frame. A browser has no such cost, so this one turns smoothly.
+*/
+@keyframes bmm-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.bmm-spin {
+  animation: bmm-spin 0.9s linear infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -44,16 +177,7 @@ html {
     transform: none;
     transition: none;
   }
-}
-
-@supports not (font-variation-settings: normal) {
-  html {
-    font-family: var(--font-inter);
-    color: azure;
+  .bmm-spin {
+    animation-duration: 3s;
   }
-}
-
-html {
-  font-family: var(--font-inter);
-  color: azure;
 }
