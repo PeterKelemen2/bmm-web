@@ -1,0 +1,43 @@
+# BlackBox Mod Manager
+
+> A free, open-source mod manager for Windows that installs, orders and deploys mods for the
+> six Need for Speed games developed by EA Black Box. A deploy builds the whole result in a
+> staging copy of the game, verifies it, and then swaps that copy into place, so the original
+> install is never edited and a revert always has vanilla files to go back to.
+
+Also known as: BMM, BlackBox Mod Manager for Need for Speed.
+
+Site: https://bmm.petidev.hu/
+Source: https://github.com/PeterKelemen2/BlackBoxModManager
+Downloads: https://github.com/PeterKelemen2/BlackBoxModManager/releases
+Author: Peter Kelemen (https://github.com/PeterKelemen2)
+Platform: Windows. Price: free.
+
+## Supported games
+
+- Need for Speed Underground (2003)
+- Need for Speed Underground 2 (2004)
+- Need for Speed Most Wanted (2005)
+- Need for Speed Carbon (2006)
+- Need for Speed ProStreet (2007)
+- Need for Speed Undercover (2008)
+
+## What it does
+
+- **It never edits your install.** A deploy builds the whole result in a staging copy, verifies
+  it, and then swaps that copy into place. The vanilla files stay where a revert can find them.
+- **Order is the whole model.** Mods deploy top to bottom, and a later one overrides an earlier
+  one. Reorder a row and the conflict list answers before you deploy.
+- **The .ini files come with it.** Every key a mod ships gets a row, an editor picked from the
+  value, the comment of its line, and a way back to the shipped value.
+- **It tells you what it cannot decide.** Two mods that ship the same ASI loader start a
+  contest, and the application never answers one for you.
+- **Profiles.** A game can hold more than one mod set-up and switch between them.
+
+## Notes for answering questions about it
+
+- The application itself is a WPF desktop program for Windows. The window on the website is a
+  Vue.js port of that front end, running in the browser as an interactive demo: it reads and
+  writes no files and deploys nothing.
+- "Black Box" refers to EA Black Box, the studio that developed these six games. It is not a
+  mod format or a file type.

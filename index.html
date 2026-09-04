@@ -1,40 +1,229 @@
 <!doctype html>
-<html lang="">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" href="/favicon.ico" type="image/x-icon" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>BlackBox Mod Manager</title>
+
+    <title>BlackBox Mod Manager — Mod Manager for Need for Speed Underground, Most Wanted & Carbon</title>
+
+    <!--
+      The description is what a search result and an LLM answer both quote, so it leads
+      with the words a person actually types — "Need for Speed mod manager", the game
+      names — rather than with the studio that made them.
+    -->
     <meta
       name="description"
-      content="A mod manager for the six Need for Speed games that EA Black Box developed. It installs mods into a staging copy of the game, verifies the result, and then swaps that copy into place."
+      content="Free open-source mod manager for the six EA Black Box Need for Speed games: Underground, Underground 2, Most Wanted (2005), Carbon, ProStreet and Undercover. Installs mods into a staging copy and never edits your install."
     />
-    <meta property="og:title" content="BlackBox Mod Manager" />
+    <meta
+      name="keywords"
+      content="Need for Speed mod manager, NFS mod manager, Most Wanted 2005 mods, Underground 2 mods, NFS Carbon mods, ProStreet mods, Undercover mods, EA Black Box, ASI loader, mod load order, BlackBox Mod Manager, BMM"
+    />
+    <link rel="canonical" href="https://bmm.petidev.hu/" />
+    <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large" />
+    <meta name="theme-color" content="#0d0f13" />
+
+    <meta property="og:site_name" content="BlackBox Mod Manager" />
+    <meta property="og:url" content="https://bmm.petidev.hu/" />
+    <meta property="og:title" content="BlackBox Mod Manager — Mod Manager for the Black Box Need for Speed Games" />
     <meta
       property="og:description"
-      content="A mod manager for the six Need for Speed games that EA Black Box developed. It installs mods into a staging copy of the game, verifies the result, and then swaps that copy into place."
+      content="Free open-source mod manager for the six EA Black Box Need for Speed games: Underground, Underground 2, Most Wanted (2005), Carbon, ProStreet and Undercover. Installs mods into a staging copy and never edits your install."
     />
-    <meta property="og:image" content="/og-image.png" />
+    <meta property="og:image" content="https://bmm.petidev.hu/og-image.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:alt" content="The BlackBox Mod Manager window, showing an ordered mod list and the deploy log." />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="BlackBox Mod Manager" />
+    <meta name="twitter:title" content="BlackBox Mod Manager — Mod Manager for the Black Box Need for Speed Games" />
     <meta
       name="twitter:description"
-      content="A mod manager for the six Need for Speed games that EA Black Box developed. It installs mods into a staging copy of the game, verifies the result, and then swaps that copy into place."
+      content="Free open-source mod manager for the six EA Black Box Need for Speed games: Underground, Underground 2, Most Wanted (2005), Carbon, ProStreet and Undercover. Installs mods into a staging copy and never edits your install."
     />
-    <meta name="twitter:image" content="/og-image.png" />
+    <meta name="twitter:image" content="https://bmm.petidev.hu/og-image.png" />
+    <meta name="twitter:image:alt" content="The BlackBox Mod Manager window, showing an ordered mod list and the deploy log." />
+
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=JetBrains+Mono:ital,wght@0,100..800;1,100..800&display=swap"
       rel="stylesheet"
     />
+
+    <!--
+      Structured data. A search engine reads this to build a rich result, and an assistant
+      reads it because it answers "what is this, who made it, what does it run on, what
+      does it cost" without having to infer any of it from prose.
+    -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "SoftwareApplication",
+            "@id": "https://bmm.petidev.hu/#app",
+            "name": "BlackBox Mod Manager",
+            "alternateName": ["BMM", "BlackBox Mod Manager for Need for Speed"],
+            "applicationCategory": "GameApplication",
+            "applicationSubCategory": "Mod Manager",
+            "operatingSystem": "Windows",
+            "url": "https://bmm.petidev.hu/",
+            "downloadUrl": "https://github.com/PeterKelemen2/BlackBoxModManager/releases",
+            "codeRepository": "https://github.com/PeterKelemen2/BlackBoxModManager",
+            "license": "https://github.com/PeterKelemen2/BlackBoxModManager",
+            "isAccessibleForFree": true,
+            "screenshot": "https://bmm.petidev.hu/og-image.png",
+            "description": "BlackBox Mod Manager installs, orders and deploys mods for the six Need for Speed games developed by EA Black Box. A deploy builds the whole result in a staging copy of the game, verifies it, and then swaps that copy into place, so the vanilla files stay untouched and a revert always has something to go back to.",
+            "featureList": [
+              "Deploys into a staging copy and never edits the original install",
+              "Ordered mod list where a later mod overrides an earlier one",
+              "Conflict detection before a deploy runs",
+              "Built-in editor for the .ini keys a mod ships, with a way back to the shipped value",
+              "Warns instead of guessing when two mods ship the same ASI loader",
+              "Profiles for separate mod set-ups per game"
+            ],
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "USD"
+            },
+            "author": {
+              "@type": "Person",
+              "name": "Peter Kelemen",
+              "url": "https://github.com/PeterKelemen2"
+            },
+            "about": [
+              { "@type": "VideoGame", "name": "Need for Speed: Underground" },
+              { "@type": "VideoGame", "name": "Need for Speed: Underground 2" },
+              { "@type": "VideoGame", "name": "Need for Speed: Most Wanted (2005)" },
+              { "@type": "VideoGame", "name": "Need for Speed: Carbon" },
+              { "@type": "VideoGame", "name": "Need for Speed: ProStreet" },
+              { "@type": "VideoGame", "name": "Need for Speed: Undercover" }
+            ]
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://bmm.petidev.hu/#website",
+            "url": "https://bmm.petidev.hu/",
+            "name": "BlackBox Mod Manager",
+            "inLanguage": "en",
+            "about": { "@id": "https://bmm.petidev.hu/#app" }
+          },
+          {
+            "@type": "FAQPage",
+            "@id": "https://bmm.petidev.hu/#faq",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "Which Need for Speed games does BlackBox Mod Manager support?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "The six games EA Black Box developed: Need for Speed Underground, Underground 2, Most Wanted (2005), Carbon, ProStreet and Undercover."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Does it modify my game installation?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "No. A deploy builds the whole result in a staging copy of the game, verifies it, and then swaps that copy into place. The vanilla files stay where a revert can find them."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "How does BlackBox Mod Manager handle mods that conflict?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Mods deploy top to bottom and a later mod overrides an earlier one, so load order decides the result. The conflict list answers before a deploy runs. When two mods ship the same ASI loader the application reports the contest and never picks one for you."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Can I edit the .ini settings a mod ships with?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Yes. Every key a mod ships gets a row, an editor picked from the value, the comment from its line, and a way back to the shipped value."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "How much does BlackBox Mod Manager cost?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "It is free and open source. Builds are published on the GitHub releases page."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
   </head>
   <body>
-    <div id="app"></div>
+    <!--
+      The page is rendered by Vue, and most crawlers that feed an LLM answer do not run
+      JavaScript — to those, an empty #app is an empty site. So the container ships with
+      the same pitch the rendered page makes, in plain HTML.
+
+      Vue clears the mount container before its first render, so this is what a crawler
+      and a first paint get, and nothing a visitor keeps looking at.
+    -->
+    <div id="app">
+      <main style="max-width: 1104px; margin: 0 auto; padding: 24px 16px">
+        <h1>
+          BlackBox Mod Manager — a mod manager for the six Black Box Need for Speed games:
+          Underground, Underground 2, Most Wanted, Carbon, ProStreet, and Undercover.
+        </h1>
+        <p>
+          It installs mods into a staging copy of the game, verifies the result, and then swaps that
+          copy into place. Free and open source, for Windows.
+        </p>
+        <p>
+          <a href="https://github.com/PeterKelemen2/BlackBoxModManager/releases">Download on GitHub</a>
+          ·
+          <a href="https://github.com/PeterKelemen2/BlackBoxModManager">Source code</a>
+        </p>
+
+        <h2>What it does</h2>
+        <ul>
+          <li>
+            <strong>It never edits your install.</strong> A deploy builds the whole result in a
+            staging copy, verifies it, and then swaps that copy into place. The vanilla files stay
+            where a revert can find them.
+          </li>
+          <li>
+            <strong>Order is the whole model.</strong> Mods deploy top to bottom, and a later one
+            overrides an earlier one. Drag a row and the conflict list answers before you deploy.
+          </li>
+          <li>
+            <strong>The .ini files come with it.</strong> Every key a mod ships gets a row, an editor
+            picked from the value, the comment of its line, and a way back to the shipped value.
+          </li>
+          <li>
+            <strong>It tells you what it cannot decide.</strong> Two mods that ship the same ASI
+            loader start a contest, and the application never answers one for you.
+          </li>
+        </ul>
+
+        <h2>Supported games</h2>
+        <ul>
+          <li>Need for Speed Underground (2003)</li>
+          <li>Need for Speed Underground 2 (2004)</li>
+          <li>Need for Speed Most Wanted (2005)</li>
+          <li>Need for Speed Carbon (2006)</li>
+          <li>Need for Speed ProStreet (2007)</li>
+          <li>Need for Speed Undercover (2008)</li>
+        </ul>
+
+        <p>
+          This page carries a working copy of the application window that you can press, drag and
+          deploy in the browser. It needs JavaScript. Nothing in it reads or writes a file.
+        </p>
+      </main>
+    </div>
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>
