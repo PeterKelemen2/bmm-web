@@ -162,8 +162,13 @@ function onGameChange(game) {
       The splitter keeps its place across a restart in the real window. Here the two
       cards take a 3 to 2 share of the row, and they stack under the large breakpoint
       because a phone has no splitter to drag.
+
+      The height of the row follows the viewport, between 300 and 460 pixels. The whole
+      window has to fit on the first screen of the home page, and a laptop at 768 pixels
+      tall has a few hundred to spare after the pitch above it. The upper bound is the
+      height the real window opens at, so a tall screen gains nothing from more.
     -->
-      <div class="flex flex-col gap-1.5 lg:h-[460px] lg:flex-row">
+      <div class="flex flex-col gap-1.5 lg:h-[clamp(300px,51vh,530px)] lg:flex-row">
         <ModListPanel class="h-[300px] min-w-0 lg:h-auto lg:flex-[3_1_0%]" />
         <div class="hidden w-1.5 cursor-col-resize lg:block" aria-hidden="true" />
         <DetailTabs class="h-[340px] min-w-0 lg:h-auto lg:flex-[2_1_0%]" />

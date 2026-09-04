@@ -45,56 +45,63 @@ const POINTS = [
     </div>
 
     <div
-      class="relative z-10 mx-auto flex w-full max-w-6xl flex-col gap-10 px-4 py-14 md:px-8 md:py-20"
+      class="relative z-10 mx-auto flex w-full max-w-[1104px] flex-col gap-8 px-4 py-6 md:px-8 md:py-8"
     >
       <!-- ── The pitch ──────────────────────────────────────────────── -->
-      <header class="flex flex-col items-start gap-5">
-        <div class="flex items-center gap-3">
-          <img :src="iconUrl" alt="" class="size-13 rounded-bmm" />
-          <p class="mono-kicker text-lg">BlackBox Mod Manager</p>
+      <!--
+        The pitch earns its height against the window below it.
+
+        The window is what the page is for, and a visitor should not have to scroll to
+        find that out, so everything here sits on one row wherever a row will hold it:
+        the wordmark shares its line with the two actions, and the promise that used to
+        be its own heading above the window is the last sentence of the paragraph. That
+        is around 200 pixels of pitch instead of 400, which puts the whole window inside
+        the first screen on a laptop.
+      -->
+      <header class="flex flex-col items-start gap-3">
+        <div class="flex w-full flex-wrap items-center gap-x-6 gap-y-3">
+          <div class="flex items-center gap-3">
+            <img :src="iconUrl" alt="" class="size-11 rounded-bmm" />
+            <p class="mono-kicker text-base">BlackBox Mod Manager</p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3">
+            <a
+              href="https://github.com/PeterKelemen2/blackbox_mod_manager/releases"
+              class="inline-flex min-h-9 items-center rounded-bmm border border-accent bg-accent px-4 text-body font-semibold text-on-accent transition-colors hover:border-accent-hover hover:bg-accent-hover"
+              >Download for Windows</a
+            >
+            <RouterLink
+              to="/components"
+              class="inline-flex min-h-9 items-center rounded-bmm border border-border-default bg-surface-raised px-4 text-body text-text-primary transition-colors hover:bg-surface-hover"
+              >Component library</RouterLink
+            >
+          </div>
         </div>
 
-        <h1 class="max-w-[24ch] text-4xl leading-tight font-semibold text-text-primary md:text-5xl">
+        <h1 class="max-w-[34ch] text-3xl leading-tight font-semibold text-text-primary">
           A mod manager for the six Black Box
           <span class="text-accent">Need for Speed</span> games.
         </h1>
 
-        <p class="max-w-[80ch] text-base leading-relaxed text-text-secondary">
+        <p class="max-w-[86ch] text-base leading-normal text-text-secondary">
           It installs mods into a staging copy of the game, verifies the result, and then swaps that
-          copy into place. Underground, Underground 2, Most Wanted, Carbon, ProStreet, and
-          Undercover.
+          copy into place — Underground through Undercover.
+          <span class="text-text-primary"
+            >The window below is the real one, and every control in it works.</span
+          >
         </p>
-
-        <div class="flex flex-wrap items-center gap-3 pt-1">
-          <a
-            href="https://github.com/PeterKelemen2/blackbox_mod_manager/releases"
-            class="inline-flex min-h-9 items-center rounded-bmm border border-accent bg-accent px-4 text-body font-semibold text-on-accent transition-colors hover:border-accent-hover hover:bg-accent-hover"
-            >Download for Windows</a
-          >
-          <RouterLink
-            to="/components"
-            class="inline-flex min-h-9 items-center rounded-bmm border border-border-default bg-surface-raised px-4 text-body text-text-primary transition-colors hover:bg-surface-hover"
-            >Component library</RouterLink
-          >
-        </div>
       </header>
 
       <!-- ── The window ─────────────────────────────────────────────── -->
       <section class="flex flex-col gap-4">
-        <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
-          <h2 class="text-2xl font-semibold text-text-primary">Press it before you download it</h2>
-          <p class="text-body text-text-secondary">
-            Every control below works. No file is read and nothing is deployed.
-          </p>
-        </div>
-
-        <AppMockup class="mx-auto" />
+        <AppMockup />
 
         <p class="text-body leading-relaxed text-text-secondary">
           Try the drag handle on the left of a row, the toggle beside it, the
           <span class="text-text-primary">+</span> button to watch an import land, and then
           <span class="text-success">Deploy</span> — the log tab records everything you do, the same
-          way the real window does.
+          way the real window does. No file is read and nothing is deployed.
         </p>
       </section>
 
