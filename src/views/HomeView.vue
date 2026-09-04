@@ -99,11 +99,11 @@ const POINTS = [
               rel="noopener noreferrer"
               class="inline-flex gap-2 min-h-9 items-center rounded-bmm border transition-colors border-neutral-400 bg-linear-to-r from-neutral-600 to-neutral-700 px-4 text-body font-semibold text-neutral-200 hover:border-neutral-200 hover:bg-neutral-600 shadow-[inset_0_2px_4px_rgba(0,0,0,0.2)]"
               ><img
-              src="https://upload.wikimedia.org/wikipedia/commons/9/91/Octicons-mark-github.svg"
-              alt="GitHub"
-              class="size-5"
-              style="filter: invert(1) brightness(2)"
-            />Download on GitHub</a
+                src="https://upload.wikimedia.org/wikipedia/commons/9/91/Octicons-mark-github.svg"
+                alt="GitHub"
+                class="size-5"
+                style="filter: invert(1) brightness(2)"
+              />Download on GitHub</a
             >
             <!-- <RouterLink
               to="/components"
@@ -163,11 +163,11 @@ const POINTS = [
 
         <p class="max-w-[86ch] text-base leading-normal text-text-secondary">
           It installs mods into a staging copy of the game, verifies the result, and then swaps that
-          copy into place — Underground through Undercover.
-          <span class="text-text-primary"
-            >The window below is the real one, and every control in it works.</span
-          >
+          copy into place.
         </p>
+        <span class="text-text-primary"
+          >The window below is the real one, and every control in it works.</span
+        >
       </header>
 
       <!-- ── The window ─────────────────────────────────────────────── -->
@@ -200,12 +200,9 @@ const POINTS = [
       </section>
 
       <footer class="border-t border-border-default pt-6 text-hint text-text-secondary">
-        The window on this page is a <img :src="vueLogoUrl" alt="Vue.js" class="inline-block h-4 w-4 align-text-bottom" /> Vue.js port of the WPF front end. Both read the same set of
-        role-named tokens, and the
-        <RouterLink to="/components" class="text-accent hover:text-accent-hover"
-          >component library</RouterLink
-        >
-        lists every control the port covers.
+        The window on this page is a
+        <img :src="vueLogoUrl" alt="Vue.js" class="inline-block h-4 w-4 align-text-bottom" /> Vue.js
+        port of the WPF front end. Both read the same set of role-named tokens.
       </footer>
     </div>
   </div>
