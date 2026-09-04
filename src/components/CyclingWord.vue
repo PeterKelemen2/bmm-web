@@ -24,6 +24,17 @@ const props = defineProps({
   words: { type: Array, required: true },
   /** How long each word holds before the next one rises. */
   interval: { type: Number, default: 2200 },
+  /*
+    How far the clip window reaches past the line on every side.
+
+    The window has to clip, or a word in flight would be drawn over the lines above and
+    below. But a word that carries a glow needs the glow to spread before it is cut, and
+    a window tight to the line cuts it at the first pixel. This is that slack, and the
+    travel below grows by the same amount so a word still leaves the window completely.
+
+    In em, so it follows the font size of whatever the caller sets.
+  */
+  bleed: { type: String, default: "0.5em" },
 });
 
 const index = ref(0);
@@ -55,11 +66,14 @@ onBeforeUnmount(() => clearInterval(timer));
     It is one atomic inline box, so a narrow screen wraps at the space before it rather
     than inside it, and the words keep their single line either way.
 
-    The line height is a little looser than a heading's. The clip runs to the exact edges
-    of the line, so the line has to carry enough room under the baseline for the
-    descender of a word like Underground to sit inside it at rest.
+    The line height is a little looser than a heading's, so the descender of a word like
+    Underground has room under the baseline.
   -->
-  <span class="relative inline-grid align-baseline leading-[1.35]" aria-hidden="true">
+  <span
+    class="cycler relative inline-grid align-baseline leading-[1.35]"
+    :style="{ '--bleed': bleed }"
+    aria-hidden="true"
+  >
     <!-- The sizer. Every word in one grid cell, hidden, holding the box open. -->
     <span
       v-for="candidate in words"
@@ -68,15 +82,67 @@ onBeforeUnmount(() => clearInterval(timer));
       >{{ candidate }}</span
     >
 
-    <span class="absolute inset-0 overflow-hidden">
+    <!--
+      The clip window. It answers no pointer: it reaches past the line on every side, so
+      a window that took hits would take them from the text around the word as well.
+    -->
+    <span class="clip">
       <Transition
         enter-active-class="transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]"
         leave-active-class="transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]"
-        enter-from-class="translate-y-full"
-        leave-to-class="-translate-y-full"
+        enter-from-class="below"
+        leave-to-class="above"
       >
-        <span :key="word" class="absolute inset-x-0 top-0 whitespace-nowrap">{{ word }}</span>
+        <!--
+          The slot lets the caller paint each word for itself — a game title takes the
+          gradient of its own hero palette, and a glow built from it. Its fallback is the
+          plain word, so a caller with nothing to add passes no slot.
+
+          <b>The word is as wide as its own text and never as wide as the box.</b> A
+          stretched word would hand the caller the width of the longest of the list, and
+          a gradient painted over that width would only ever show its first part on a
+          short word.
+
+          The sizer above stays plain text on purpose. It is invisible and only ever
+          measured, and a fill changes no metric.
+        -->
+        <span :key="word" class="word">
+          <slot :word="word">{{ word }}</slot>
+        </span>
       </Transition>
     </span>
   </span>
 </template>
+
+<style scoped>
+/*
+  The geometry is arithmetic on --bleed, so it lives here rather than in utility classes.
+  Every value below has to move together with the others.
+*/
+.clip {
+  position: absolute;
+  inset: calc(var(--bleed) * -1);
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* The bleed puts the window's edge outside the line, so the word sits in by that much. */
+.word {
+  position: absolute;
+  top: var(--bleed);
+  left: var(--bleed);
+  white-space: nowrap;
+}
+
+/*
+  One line of travel plus the bleed. One line alone would leave the word's far edge
+  inside the widened window, so a sliver of it would sit above or below the line at rest.
+*/
+.below {
+  transform: translateY(calc(100% + var(--bleed)));
+}
+
+.above {
+  transform: translateY(calc(-100% - var(--bleed)));
+}
+</style>

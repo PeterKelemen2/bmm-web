@@ -6,6 +6,7 @@ import AppMockup from "@/components/mockup/AppMockup.vue";
 import BmmIcon from "@/components/bmm/BmmIcon.vue";
 import CyclingWord from "@/components/CyclingWord.vue";
 import { GAMES } from "@/components/mockup/mockData";
+import { heroGradient } from "@/utils/heroPalette";
 import iconUrl from "@/assets/BMM/icon.png";
 import vueLogoUrl from "@/assets/tech/vue.svg";
 
@@ -29,6 +30,13 @@ import vueLogoUrl from "@/assets/tech/vue.svg";
 */
 const SHORT_NAMES = GAMES.map((game) => game.replace("Need for Speed ", ""));
 const HEADLINE = `A mod manager for the six Black Box Need for Speed games: ${SHORT_NAMES.slice(0, -1).join(", ")}, and ${SHORT_NAMES.at(-1)}.`;
+
+/*
+  A title carries the colors of its own game. Built once here rather than per render: the
+  stops come out of a fixed file and the lift that makes them legible is arithmetic, so
+  the answer never changes while the page is open.
+*/
+const TITLE_GRADIENTS = Object.fromEntries(GAMES.map((game) => [game, heroGradient(game)]));
 const POINTS = [
   {
     icon: "folder",
@@ -76,7 +84,7 @@ const POINTS = [
       <header class="flex flex-col items-start gap-3">
         <div class="flex w-full flex-wrap items-center gap-x-6 gap-y-3">
           <div class="flex items-center gap-3">
-            <img :src="iconUrl" alt="" class="size-11 rounded-bmm" />
+            <img :src="iconUrl" alt="" class="size-16 rounded-bmm" />
             <p class="mono-kicker text-base">BlackBox Mod Manager</p>
           </div>
 
@@ -89,8 +97,13 @@ const POINTS = [
               href="https://github.com/PeterKelemen2/BlackBoxModManager/releases"
               target="_blank"
               rel="noopener noreferrer"
-              class="inline-flex min-h-9 items-center rounded-bmm border border-accent bg-accent px-4 text-body font-semibold text-on-accent transition-colors hover:border-accent-hover hover:bg-accent-hover"
-              >Download for Windows</a
+              class="inline-flex gap-2 min-h-9 items-center rounded-bmm border transition-colors border-neutral-400 bg-linear-to-r from-neutral-600 to-neutral-700 px-4 text-body font-semibold text-neutral-200 hover:border-neutral-200 hover:bg-neutral-600 shadow-[inset_0_2px_4px_rgba(0,0,0,0.2)]"
+              ><img
+              src="https://upload.wikimedia.org/wikipedia/commons/9/91/Octicons-mark-github.svg"
+              alt="GitHub"
+              class="size-5"
+              style="filter: invert(1) brightness(2)"
+            />Download on GitHub</a
             >
             <!-- <RouterLink
               to="/components"
@@ -112,7 +125,39 @@ const POINTS = [
           <span class="sr-only">{{ HEADLINE }}</span>
           <span aria-hidden="true">
             A mod manager for
-            <CyclingWord :words="GAMES" class="text-accent" />
+            <!--
+              The accent on the component is the fallback colour. The slot below paints
+              over it with the palette of the game, and a game with no palette inherits
+              the accent instead of rendering as transparent text.
+            -->
+            <CyclingWord v-slot="{ word }" :words="GAMES" class="text-accent">
+              <!--
+                The title twice: a blurred copy for the glow, then the crisp one over it.
+
+                <b>A glow the colour of the gradient cannot be a text-shadow.</b> A shadow
+                takes one colour, and the point here is that the light around the word is
+                the light of that game. So the glow is the same gradient text, blurred —
+                the blur reads the clipped glyphs, so the colour falls where the letter it
+                came from does.
+
+                The blur needs room to spread, and the clip window of CyclingWord gives it
+                that through the bleed. Both copies read the same gradient string, so the
+                two can never drift apart.
+              -->
+              <span v-if="TITLE_GRADIENTS[word]" class="relative inline-block">
+                <span
+                  class="absolute top-0 left-0 bg-clip-text text-transparent opacity-60 blur-[0.10em]"
+                  :style="{ backgroundImage: TITLE_GRADIENTS[word] }"
+                  >{{ word }}</span
+                >
+                <span
+                  class="relative bg-clip-text text-transparent"
+                  :style="{ backgroundImage: TITLE_GRADIENTS[word] }"
+                  >{{ word }}</span
+                >
+              </span>
+              <template v-else>{{ word }}</template>
+            </CyclingWord>
           </span>
         </h1>
 
