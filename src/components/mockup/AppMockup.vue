@@ -116,20 +116,25 @@ function onGameChange(game) {
       is positioned too, so paint order alone stacks them. No z-index takes part: a
       negative one would put the image behind the fill of this very element, which is
       where the background of the window lives.
+
+      Both also carry hero-wash, which gives the image a layer of its own. Without it the
+      wash shares a layer with the window over it, and every repaint inside that window —
+      a row hovered, a row dragged, a line added to the log — asks the GPU to blur the
+      whole hero again. It never changes, so it is worth a texture to keep.
     -->
     <img
       v-if="state.appearance === 'full'"
       :src="heroImage"
       alt=""
       aria-hidden="true"
-      class="pointer-events-none absolute inset-0 h-full w-full opacity-60 blur-2xl"
+      class="hero-wash pointer-events-none absolute inset-0 h-full w-full opacity-60 blur-2xl"
     />
     <img
       v-else-if="state.appearance === 'corner'"
       :src="heroImage"
       alt=""
       aria-hidden="true"
-      class="pointer-events-none absolute top-0 left-0 w-[480px] max-w-full [mask-image:radial-gradient(120%_120%_at_0%_0%,#000_0%,transparent_75%)]"
+      class="hero-wash pointer-events-none absolute top-0 left-0 w-[480px] max-w-full [mask-image:radial-gradient(120%_120%_at_0%_0%,#000_0%,transparent_75%)]"
     />
 
     <div class="relative">
@@ -244,3 +249,17 @@ function onGameChange(game) {
     </div>
   </div>
 </template>
+
+<style scoped>
+/*
+  The hero wash, on a layer of its own, which is what will-change buys here: a promoted
+  layer keeps the blurred result until the image or the size of the window changes.
+
+  It is the hint and not a translateZ, which is the older way to ask. The browser folds
+  a zero translation on the z axis back into a plain 2D matrix, and a 2D matrix is not a
+  reason to promote anything.
+*/
+.hero-wash {
+  will-change: transform;
+}
+</style>

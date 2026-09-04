@@ -63,9 +63,12 @@ const POINTS = [
 
 <template>
   <div class="relative min-h-full bg-surface-base">
-    <div class="opacity-20">
-      <AmbientBackground />
-    </div>
+    <!--
+      The weight goes to the component rather than to a wrapper here. A parent
+      under full opacity has to composite the layers into a buffer of its own
+      before it can fade them, and that buffer is another whole viewport.
+    -->
+    <AmbientBackground :opacity="0.2" />
 
     <div
       class="relative z-10 mx-auto flex w-full max-w-[1104px] flex-col gap-8 px-4 py-6 md:px-8 md:py-8"

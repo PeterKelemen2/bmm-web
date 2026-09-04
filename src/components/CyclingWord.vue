@@ -126,12 +126,21 @@ onBeforeUnmount(() => clearInterval(timer));
   pointer-events: none;
 }
 
-/* The bleed puts the window's edge outside the line, so the word sits in by that much. */
+/*
+  The bleed puts the window's edge outside the line, so the word sits in by that much.
+
+  <b>will-change is what keeps the slide cheap.</b> The caller paints the word with a
+  gradient clipped to the glyphs and a blurred copy of the same behind it, and that pair
+  is expensive to rasterize. Without the hint the browser redraws it on every frame of
+  the travel; with it the word is drawn once and only moved. The element lives for one
+  transition, so the hint costs nothing while the list holds still.
+*/
 .word {
   position: absolute;
   top: var(--bleed);
   left: var(--bleed);
   white-space: nowrap;
+  will-change: transform;
 }
 
 /*
