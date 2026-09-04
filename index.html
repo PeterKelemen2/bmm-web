@@ -5,7 +5,10 @@
     <link rel="icon" href="/favicon.ico" type="image/x-icon" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-    <title>BlackBox Mod Manager — Mod Manager for Need for Speed Underground, Most Wanted & Carbon</title>
+    <title>
+      BlackBox Mod Manager — Mod Manager for Need for Speed Underground, Most
+      Wanted & Carbon
+    </title>
 
     <!--
       The description is what a search result and an LLM answer both quote, so it leads
@@ -21,12 +24,18 @@
       content="Need for Speed mod manager, NFS mod manager, Most Wanted 2005 mods, Underground 2 mods, NFS Carbon mods, ProStreet mods, Undercover mods, EA Black Box, ASI loader, mod load order, BlackBox Mod Manager, BMM"
     />
     <link rel="canonical" href="https://bmm.petidev.hu/" />
-    <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large" />
+    <meta
+      name="robots"
+      content="index, follow, max-snippet:-1, max-image-preview:large"
+    />
     <meta name="theme-color" content="#0d0f13" />
 
     <meta property="og:site_name" content="BlackBox Mod Manager" />
     <meta property="og:url" content="https://bmm.petidev.hu/" />
-    <meta property="og:title" content="BlackBox Mod Manager — Mod Manager for the Black Box Need for Speed Games" />
+    <meta
+      property="og:title"
+      content="BlackBox Mod Manager — Mod Manager for the Black Box Need for Speed Games"
+    />
     <meta
       property="og:description"
       content="Free open-source mod manager for the six EA Black Box Need for Speed games: Underground, Underground 2, Most Wanted (2005), Carbon, ProStreet and Undercover. Installs mods into a staging copy and never edits your install."
@@ -35,16 +44,25 @@
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:type" content="image/png" />
-    <meta property="og:image:alt" content="The BlackBox Mod Manager window, showing an ordered mod list and the deploy log." />
+    <meta
+      property="og:image:alt"
+      content="The BlackBox Mod Manager window, showing an ordered mod list and the deploy log."
+    />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="BlackBox Mod Manager — Mod Manager for the Black Box Need for Speed Games" />
+    <meta
+      name="twitter:title"
+      content="BlackBox Mod Manager — Mod Manager for the Black Box Need for Speed Games"
+    />
     <meta
       name="twitter:description"
       content="Free open-source mod manager for the six EA Black Box Need for Speed games: Underground, Underground 2, Most Wanted (2005), Carbon, ProStreet and Undercover. Installs mods into a staging copy and never edits your install."
     />
     <meta name="twitter:image" content="https://bmm.petidev.hu/og-image.png" />
-    <meta name="twitter:image:alt" content="The BlackBox Mod Manager window, showing an ordered mod list and the deploy log." />
+    <meta
+      name="twitter:image:alt"
+      content="The BlackBox Mod Manager window, showing an ordered mod list and the deploy log."
+    />
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -52,6 +70,371 @@
       href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=JetBrains+Mono:ital,wght@0,100..800;1,100..800&display=swap"
       rel="stylesheet"
     />
+
+    <!--
+      Critical CSS for the pre-Vue paint.
+
+      The dark ground of the page comes from a Tailwind class inside HomeView, so until
+      Vue mounts there is nothing painting the body and the browser falls back to white.
+      The bundle cannot fix that on its own: it carries the class but not the element.
+      So the ground is set here, in the head, where it applies to the very first frame.
+
+      The rest styles the static fallback below to sit where the rendered hero will, so
+      the swap moves nothing. Values are literal copies of the tokens in src/style.css —
+      this file loads before that one exists, so it cannot read them from a variable.
+    -->
+    <style>
+      html {
+        color-scheme: dark;
+        background: #16181d;
+        color: #e6e9ef;
+        font-family:
+          "Inter",
+          system-ui,
+          -apple-system,
+          sans-serif;
+      }
+      body {
+        margin: 0;
+        background: #16181d;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      /*
+        Everything below applies only inside the boot fallback. Vue empties #app on
+        mount, so none of it can reach the rendered page.
+
+        The shell repeats App.vue: a full-height column whose one child scrolls. That
+        element is why it is here rather than a plain block — its scrollbar takes about
+        15 pixels off the content width, and a fallback that scrolled the document
+        instead would lay out 15 pixels wider and then narrow on mount.
+      */
+      .boot-shell {
+        display: flex;
+        height: 100vh;
+        flex-direction: column;
+      }
+
+      /*
+        AmbientBackground, standing still on its first frame.
+
+        It changes no layout — it is fixed and behind everything — but the rendered page
+        is not a flat field, and arriving at one and then washing it would be its own
+        kind of flicker. The component blurs a 16x4 palette image across the viewport and
+        cycles through six of them, so one of those images inlined here is the whole
+        effect: at blur(48px) nothing of the source survives but its colours. Carbon,
+        because that is the one the component starts on.
+      */
+      .boot-ambient {
+        position: fixed;
+        inset: 0;
+        z-index: 0;
+        overflow: hidden;
+        opacity: 0.2;
+        pointer-events: none;
+      }
+      .boot-ambient::before {
+        content: "";
+        position: absolute;
+        inset: -10%;
+        background-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAECAIAAAAI1ii7AAAApklEQVR4nGNwdA9mYWHbv++EtrZRmqKamIhU77Slju7B2tpG2tpGLCxsQfkdz16+FxORYmFh6522lAHCaomPZ2Fh09Y2CsrvgIg4ugdDGCwsbM9evt+/74SYiFSaohpTnrerurrO8jOXGRgY1F3C3t84zcDAICQgcvXscQYwAMmu3dbU2Z3n7XqUiwdqAwRBzIC7UExECuIqMREpMREpR/fgZy/fAwDJkTJY7mpk2QAAAABJRU5ErkJggg==");
+        background-size: cover;
+        background-position: center;
+        filter: blur(48px);
+        transform: scale(1.1);
+      }
+      .boot-ambient::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background-image:
+          linear-gradient(
+            to right,
+            rgb(148 163 184 / 0.06) 1px,
+            transparent 1px
+          ),
+          linear-gradient(
+            to bottom,
+            rgb(148 163 184 / 0.06) 1px,
+            transparent 1px
+          );
+        background-size: 48px 48px;
+        -webkit-mask-image: radial-gradient(
+          ellipse at center,
+          black 30%,
+          transparent 75%
+        );
+        mask-image: radial-gradient(
+          ellipse at center,
+          black 30%,
+          transparent 75%
+        );
+      }
+      .boot-scroll > .boot {
+        position: relative;
+        z-index: 10;
+      }
+      .boot-scroll {
+        flex: 1;
+        overflow-y: auto;
+      }
+      .boot {
+        margin: 0 auto;
+        display: flex;
+        max-width: 1104px; /* max-w-[1104px], an arbitrary value, so px in Tailwind too */
+        flex-direction: column;
+        gap: 2rem; /* gap-8 */
+        padding: 1.5rem 1rem; /* py-6 px-4 */
+      }
+      @media (min-width: 48rem) {
+        /* md */
+        .boot {
+          padding: 2rem; /* p-8 */
+        }
+      }
+      .boot h1,
+      .boot h3,
+      .boot p {
+        margin: 0;
+      }
+      /* The a11y-only copy: the same clip technique Tailwind's sr-only uses. */
+      .boot-sr {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+      .boot-header {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.75rem; /* gap-3 */
+      }
+      .boot-row {
+        display: flex;
+        width: 100%;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.75rem 1.5rem; /* gap-y-3 gap-x-6 */
+      }
+      .boot-brand {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem; /* gap-3 */
+      }
+      .boot-brand img {
+        width: 4rem; /* size-16 */
+        height: 4rem;
+        border-radius: 6px; /* RadiusDefault, a px token */
+      }
+      .boot-kicker {
+        font-family: "JetBrains Mono", ui-monospace, monospace;
+        font-size: 1rem; /* text-base */
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+      .boot-btn {
+        display: inline-flex;
+        min-height: 2.25rem; /* min-h-9 */
+        align-items: center;
+        gap: 0.5rem; /* gap-2 */
+        border: 1px solid #9ca3af;
+        border-radius: 6px;
+        background: linear-gradient(to right, #4b5563, #374151);
+        box-shadow: inset 0 2px 4px rgb(0 0 0 / 0.2);
+        padding: 0 1rem; /* px-4 */
+        font-size: 13px; /* FontSizeBody, a px token */
+        font-weight: 600;
+        color: #e5e7eb;
+        text-decoration: none;
+      }
+      .boot-btn svg {
+        width: 1.25rem; /* size-5 */
+        height: 1.25rem;
+      }
+      .boot h1 {
+        font-size: 1.5rem; /* text-2xl */
+        font-weight: 600;
+        line-height: 1.25; /* leading-tight */
+      }
+      @media (min-width: 48rem) {
+        /* md */
+        .boot h1 {
+          font-size: 1.875rem; /* text-3xl */
+        }
+      }
+      /*
+        The cycling title, standing still on its first word.
+
+        <b>The hidden copies are what keep the headline from reflowing.</b> CyclingWord
+        sizes its box to the longest of the six titles and then slides words through it,
+        so the visible word never sets the width. Naming one game here would give a
+        narrower box, and the line would rewrap the moment the component took over. So
+        the sizers are repeated: all six stacked in one grid cell, invisible, holding the
+        box at the width of the longest — the same trick, in plain CSS.
+      */
+      .boot-cycler {
+        position: relative;
+        display: inline-grid;
+        vertical-align: baseline;
+        line-height: 1.35;
+      }
+      .boot-cycler > span {
+        grid-column-start: 1;
+        grid-row-start: 1;
+        visibility: hidden;
+        white-space: nowrap;
+      }
+      /*
+        The word on show. Absolute, so it takes the width of its own text and the
+        gradient below runs across the word rather than across the whole box.
+      */
+      .boot-cycler > .boot-word {
+        position: absolute;
+        top: 0;
+        left: 0;
+        visibility: visible;
+        white-space: nowrap;
+        /*
+          The lifted hero palette of Underground — the exact string heroGradient()
+          returns for that game, so the first painted word matches the first rendered
+          one. The colour under it is the accent, which is what a browser with no
+          background-clip:text falls back to.
+        */
+        color: #4c8dff;
+        background-image: linear-gradient(
+          100deg,
+          #058abd,
+          #6584a3,
+          #d55d41,
+          #818388,
+          #c6ada5
+        );
+        -webkit-background-clip: text;
+        background-clip: text;
+      }
+      @supports (background-clip: text) or (-webkit-background-clip: text) {
+        .boot-cycler > .boot-word {
+          color: transparent;
+        }
+      }
+      .boot-lead {
+        max-width: 86ch;
+        font-size: 1rem; /* text-base */
+        line-height: 1.5; /* leading-normal */
+        color: #a0a8b6;
+      }
+      /*
+        The window is the tallest thing on the page and the last to arrive. Without a box
+        holding its height, the cards below it start high and then drop. This reserves the
+        room and wears the frame of the real window, so the mockup lands into its outline.
+
+        <b>The heights are measured, not guessed, and they are part px part rem.</b>
+        AppMockup sets its two panels in px — clamp(300px, 51vh, 530px) side by side
+        above lg, 300 and 340 stacked below it — but the window around them is built from
+        Tailwind spacing, which is rem. Measured against the rendered window at two root
+        font sizes, that chrome is 29px + 6.5rem: the game bar, the status bar, the gaps
+        and the padding. The stacked pair adds 0.375rem of gap to its 640px.
+
+        Under about 36.5rem of width the game bar wraps to a second row and takes another
+        2.25rem. In rem rather than px because it is the bar that wraps, and the bar is
+        sized in rem.
+      */
+      .boot-window {
+        width: 100%;
+        max-width: 1040px;
+        height: calc(
+          669px + 6.875rem
+        ); /* 640 + 0.375rem stacked, + 29px + 6.5rem */
+        border: 1px solid #333944;
+        border-radius: 10px; /* RadiusCard, a px token */
+        background: #16181d;
+        box-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.4);
+      }
+      @media (max-width: 36.5rem) {
+        .boot-window {
+          height: calc(669px + 9.125rem); /* the game bar on two rows */
+        }
+      }
+      @media (min-width: 64rem) {
+        /* lg */
+        .boot-window {
+          height: calc(clamp(300px, 51vh, 530px) + 29px + 6.5rem);
+        }
+      }
+      .boot-section {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem; /* gap-4 */
+      }
+      .boot-caption {
+        font-size: 13px; /* FontSizeBody, a px token */
+        line-height: 1.625; /* leading-relaxed */
+        color: #a0a8b6;
+      }
+      .boot-caption b {
+        font-weight: inherit;
+        color: #e6e9ef;
+      }
+      .boot-caption i {
+        font-style: normal;
+        color: #3fb950;
+      }
+      .boot-points {
+        display: grid;
+        gap: 1rem; /* gap-4 */
+      }
+      @media (min-width: 40rem) {
+        /* sm */
+        .boot-points {
+          grid-template-columns: 1fr 1fr;
+        }
+      }
+      /*
+        The badge each card wears above its heading. It is empty here — the icon inside
+        it arrives with the bundle — but it has to take its space, or every card stands
+        3rem short and the two rows of them lift the footer by 98 pixels.
+      */
+      .boot-badge {
+        display: block;
+        width: 2.25rem; /* size-9 */
+        height: 2.25rem;
+        margin-bottom: 0.75rem; /* mb-3 */
+        border: 1px solid #333944;
+        border-radius: 6px;
+        background: #262a32;
+      }
+      .boot-points article {
+        border: 1px solid #333944;
+        border-radius: 10px;
+        background: #1e2127;
+        padding: 1.25rem; /* p-5 */
+      }
+      .boot-points h3 {
+        font-size: 15px; /* FontSizeHeading, a px token */
+        font-weight: 600;
+      }
+      .boot-points p {
+        margin-top: 0.375rem; /* mt-1.5 */
+        font-size: 13px; /* FontSizeBody */
+        line-height: 1.625; /* leading-relaxed */
+        color: #a0a8b6;
+      }
+      .boot-footer {
+        border-top: 1px solid #333944;
+        padding-top: 1.5rem; /* pt-6 */
+        font-size: 11px; /* FontSizeSmall, a px token */
+        color: #a0a8b6;
+      }
+      .boot-footer img {
+        display: inline-block;
+        width: 1rem; /* size-4 */
+        height: 1rem;
+        vertical-align: text-bottom;
+      }
+    </style>
 
     <!--
       Structured data. A search engine reads this to build a rich result, and an assistant
@@ -98,7 +481,10 @@
             "about": [
               { "@type": "VideoGame", "name": "Need for Speed: Underground" },
               { "@type": "VideoGame", "name": "Need for Speed: Underground 2" },
-              { "@type": "VideoGame", "name": "Need for Speed: Most Wanted (2005)" },
+              {
+                "@type": "VideoGame",
+                "name": "Need for Speed: Most Wanted (2005)"
+              },
               { "@type": "VideoGame", "name": "Need for Speed: Carbon" },
               { "@type": "VideoGame", "name": "Need for Speed: ProStreet" },
               { "@type": "VideoGame", "name": "Need for Speed: Undercover" }
@@ -172,57 +558,147 @@
       and a first paint get, and nothing a visitor keeps looking at.
     -->
     <div id="app">
-      <main style="max-width: 1104px; margin: 0 auto; padding: 24px 16px">
-        <h1>
-          BlackBox Mod Manager — a mod manager for the six Black Box Need for Speed games:
-          Underground, Underground 2, Most Wanted, Carbon, ProStreet, and Undercover.
-        </h1>
-        <p>
-          It installs mods into a staging copy of the game, verifies the result, and then swaps that
-          copy into place. Free and open source, for Windows.
-        </p>
-        <p>
-          <a href="https://github.com/PeterKelemen2/BlackBoxModManager/releases">Download on GitHub</a>
-          ·
-          <a href="https://github.com/PeterKelemen2/BlackBoxModManager">Source code</a>
-        </p>
+      <div class="boot-shell">
+        <div class="boot-ambient" aria-hidden="true"></div>
+        <div class="boot-scroll">
+          <div class="boot">
+            <header class="boot-header">
+              <div class="boot-row">
+                <div class="boot-brand">
+                  <img src="/icon.png" alt="" width="64" height="64" />
+                  <p class="boot-kicker">BlackBox Mod Manager</p>
+                </div>
+                <a
+                  class="boot-btn"
+                  href="https://github.com/PeterKelemen2/BlackBoxModManager/releases"
+                  rel="noopener noreferrer"
+                >
+                  <!--
+                    The mark, inline. HomeView pulls this from Wikimedia, and a button
+                    20 pixels narrower here would wrap onto its own line at widths where
+                    the rendered one still fits. Inline rather than linked, because a
+                    fallback that has to wait on a third-party request to be the right
+                    size is not a fallback.
+                  -->
+                  <svg
+                    width="20"
+                    height="20"
+                    viewBox="0 0 16 16"
+                    fill="#fff"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.012 8.012 0 0 0 16 8c0-4.42-3.58-8-8-8z"
+                    />
+                  </svg>
+                  Download on GitHub
+                </a>
+              </div>
 
-        <h2>What it does</h2>
-        <ul>
-          <li>
-            <strong>It never edits your install.</strong> A deploy builds the whole result in a
-            staging copy, verifies it, and then swaps that copy into place. The vanilla files stay
-            where a revert can find them.
-          </li>
-          <li>
-            <strong>Order is the whole model.</strong> Mods deploy top to bottom, and a later one
-            overrides an earlier one. Drag a row and the conflict list answers before you deploy.
-          </li>
-          <li>
-            <strong>The .ini files come with it.</strong> Every key a mod ships gets a row, an editor
-            picked from the value, the comment of its line, and a way back to the shipped value.
-          </li>
-          <li>
-            <strong>It tells you what it cannot decide.</strong> Two mods that ship the same ASI
-            loader start a contest, and the application never answers one for you.
-          </li>
-        </ul>
+              <!--
+            The headline twice, the way HomeView writes it: the whole sentence for a
+            screen reader and for a crawler, and the one game the rendered page opens on
+            for the eye. Naming a single game here is what makes the swap invisible —
+            the cycling title takes over mid-sentence and the line never reflows.
+          -->
+              <h1>
+                <span class="boot-sr"
+                  >A mod manager for the six Black Box Need for Speed games:
+                  Underground, Underground 2, Most Wanted, Carbon, ProStreet,
+                  and Undercover.</span
+                >
+                <span aria-hidden="true"
+                  >A mod manager for
+                  <span class="boot-cycler">
+                    <span>Need for Speed Underground</span>
+                    <span>Need for Speed Underground 2</span>
+                    <span>Need for Speed Most Wanted</span>
+                    <span>Need for Speed Carbon</span>
+                    <span>Need for Speed ProStreet</span>
+                    <span>Need for Speed Undercover</span>
+                    <span class="boot-word">Need for Speed Underground</span>
+                  </span></span
+                >
+              </h1>
 
-        <h2>Supported games</h2>
-        <ul>
-          <li>Need for Speed Underground (2003)</li>
-          <li>Need for Speed Underground 2 (2004)</li>
-          <li>Need for Speed Most Wanted (2005)</li>
-          <li>Need for Speed Carbon (2006)</li>
-          <li>Need for Speed ProStreet (2007)</li>
-          <li>Need for Speed Undercover (2008)</li>
-        </ul>
+              <p class="boot-lead">
+                It installs mods into a staging copy of the game, verifies the
+                result, and then swaps that copy into place.
+              </p>
+              <span
+                >The window below is the real one, and every control in it
+                works.</span
+              >
 
-        <p>
-          This page carries a working copy of the application window that you can press, drag and
-          deploy in the browser. It needs JavaScript. Nothing in it reads or writes a file.
-        </p>
-      </main>
+              <p class="boot-sr">
+                Supported games: Need for Speed Underground (2003), Need for
+                Speed Underground 2 (2004), Need for Speed Most Wanted (2005),
+                Need for Speed Carbon (2006), Need for Speed ProStreet (2007),
+                and Need for Speed Undercover (2008). BlackBox Mod Manager is
+                free and open source, and runs on Windows.
+              </p>
+            </header>
+
+            <section class="boot-section">
+              <!-- Holds the height of the application window until the real one mounts. -->
+              <div class="boot-window" aria-hidden="true"></div>
+
+              <p class="boot-caption">
+                Try the drag handle on the left of a row, the toggle beside it,
+                the <b>+</b> button to watch an import land, and then
+                <i>Deploy</i> — the log tab records everything you do, the same
+                way the real window does. No file is read and nothing is
+                deployed.
+              </p>
+            </section>
+
+            <section class="boot-points">
+              <article>
+                <span class="boot-badge" aria-hidden="true"></span>
+                <h3>It never edits your install</h3>
+                <p>
+                  A deploy builds the whole result in a staging copy, verifies
+                  it, and then swaps that copy into place. The vanilla files
+                  stay where a revert can find them.
+                </p>
+              </article>
+              <article>
+                <span class="boot-badge" aria-hidden="true"></span>
+                <h3>Order is the whole model</h3>
+                <p>
+                  Mods deploy top to bottom, and a later one overrides an
+                  earlier one. Drag a row and the conflict list answers before
+                  you deploy.
+                </p>
+              </article>
+              <article>
+                <span class="boot-badge" aria-hidden="true"></span>
+                <h3>The .ini files come with it</h3>
+                <p>
+                  Every key a mod ships gets a row, an editor picked from the
+                  value, the comment of its line, and a way back to the shipped
+                  value.
+                </p>
+              </article>
+              <article>
+                <span class="boot-badge" aria-hidden="true"></span>
+                <h3>It tells you what it cannot decide</h3>
+                <p>
+                  Two mods that ship the same ASI loader start a contest, and
+                  the application never answers one for you.
+                </p>
+              </article>
+            </section>
+
+            <footer class="boot-footer">
+              The window on this page is a
+              <img src="/vue.svg" alt="Vue.js" width="16" height="16" />
+              Vue.js port of the WPF front end. Both read the same set of
+              role-named tokens.
+            </footer>
+          </div>
+        </div>
+      </div>
     </div>
     <script type="module" src="/src/main.js"></script>
   </body>
