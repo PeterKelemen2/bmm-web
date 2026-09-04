@@ -1,0 +1,19 @@
+services:
+  bmm-web:
+    container_name: bmm-web
+    image: ghcr.io/peterkelemen2/bmm-web:latest
+    restart: unless-stopped
+
+    networks:
+      - proxy
+
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.bmm.rule=Host(`bmm.petidev.hu`)"
+      - "traefik.http.routers.bmm.entrypoints=websecure"
+      - "traefik.http.routers.bmm.tls.certresolver=le"
+      - "traefik.http.services.bmm.loadbalancer.server.port=80"
+
+networks:
+  proxy:
+    external: true
