@@ -60,9 +60,9 @@ const rowMenuItems = computed(() => {
     {
       label: "Deploy this mod with",
       children: [
-        { label: "The choice of the profile", action: "route:inherit", checked: !mod?.route },
+        { label: "Profile default", action: "route:inherit", checked: !mod?.route },
         {
-          label: "The container engine",
+          label: "Container engine",
           action: "route:native",
           checked: mod?.route === "Container engine",
         },
@@ -101,7 +101,11 @@ function onRowMenuSelect(item) {
     "route:binary": "Binary 2.8.3",
   }[item.action];
   mod.route = route;
-  markPending(`${mod.name} deploys through ${route ?? "the choice of the profile"}.`);
+  markPending(
+    route
+      ? `The mod "${mod.name}" deploys through ${route}.`
+      : `The mod "${mod.name}" follows the profile, which deploys through Container engine.`,
+  );
 }
 
 /*
@@ -138,7 +142,7 @@ const dragFrom = ref(null);
 const ghost = ref(null);
 
 const draggedMod = computed(() =>
-  dragFrom.value === null ? null : rows.value[dragFrom.value] ?? null,
+  dragFrom.value === null ? null : (rows.value[dragFrom.value] ?? null),
 );
 
 function onRowPress(index, event) {

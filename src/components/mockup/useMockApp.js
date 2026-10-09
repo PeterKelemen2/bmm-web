@@ -68,17 +68,20 @@ const IMPORT_STEPS = [
   { line: "Done.", percent: 100 },
 ];
 
+/* The lines a real run writes, in the voice the real log uses. */
 const DEPLOY_STEPS = [
-  "Deploy started. Staging into D:/BMM/workspace/staging.",
-  "Vanilla baseline verified. 3417 files, 2.1 GB.",
-  "Linking the enabled mods, top to bottom.",
-  "Staging swapped into place.",
+  "The vanilla copy matches the record of it.",
+  "The copy holds 3417 files. It linked 3417 and it copied 0.",
+  "The link engine deploys 4 mods.",
+  "The container engine deploys 2 mods.",
+  "The container engine applied 3 variants, rewrote 2 containers, and wrote 1460 files.",
+  "The verify checked 3417 files and found no problem.",
 ];
 
 const REVERT_STEPS = [
-  "Revert started. Reading the vanilla copy.",
-  "Restoring 3417 files.",
-  "The game directory is vanilla again.",
+  "The vanilla copy matches the record of it.",
+  "The copy holds 3417 files. It linked 3417 and it copied 0.",
+  "The game directory holds the vanilla state again.",
 ];
 
 export function createMockApp() {
@@ -114,7 +117,7 @@ export function createMockApp() {
     settings: withShippedValues(SETTINGS_FILES),
     loaders: clone(LOADERS),
     conflicts: [...CONFLICTS],
-    conflictsCheckedAt: "Checked after the last deploy.",
+    conflictsCheckedAt: "The check has not run yet.",
     log: [...LOG],
 
     tab: "options",
@@ -125,29 +128,38 @@ export function createMockApp() {
     deployedFiles: 17,
     appearance: "full",
     fullVerify: false,
+    binaryRouteIsCli: false,
     paths: PATHS,
   });
 
   const selectedMod = computed(() => state.mods.find((m) => m.id === state.selectedId) ?? null);
   const enabledCount = computed(() => state.mods.filter((m) => m.enabled).length);
   const canActOnMod = computed(() => !state.busy && selectedMod.value !== null);
-  const loaderNeedsAnswer = computed(() => state.loaders.some((l) => !l.settled));
+  const loaderNeedsAnswer = computed(() =>
+    state.loaders.some((l) => l.candidates.length > 1 && !l.supplier),
+  );
 
   const statusLeft = computed(() => {
-    if (state.busy === "deploy") return "Deploying…";
-    if (state.busy === "revert") return "Reverting…";
-    if (state.imports.length) return `Importing ${state.imports.length} mod…`;
+    if (state.busy === "deploy") return `Deploy the profile "${state.profile}".`;
+    if (state.busy === "revert") return "Revert to vanilla.";
+    const running = state.imports[0];
+    if (running) return `${running.name} · ${running.line}`;
     return `${state.mods.length} mods, ${enabledCount.value} enabled.`;
   });
 
+  /*
+    StateSummary joins the game line and the deployed line, and it says nothing about a
+    change that waits. The warning above the status bar owns that.
+  */
   const statusRight = computed(() => {
-    if (state.pending)
-      return `${state.game} is ready. Profile "${state.profile}" has changes that the game directory does not hold.`;
-    return `${state.game} is ready. Profile "${state.profile}" deployed, ${state.deployedFiles} files from mods.`;
+    const deployed = state.deployedFiles
+      ? `Profile "${state.profile}" deployed, ${state.deployedFiles} files from mods.`
+      : "Vanilla.";
+    return `${state.game} is ready. ${deployed}`;
   });
 
   function note(line) {
-    state.log = [...state.log, `${stamp()}  ${line}`];
+    state.log = [...state.log, line];
   }
 
   /* Every change that the game directory does not hold yet raises this. */
@@ -200,7 +212,7 @@ export function createMockApp() {
     const id = `import-${importSeed}`;
     const name = source === "folder" ? "LiveryLab-Pack1" : "TrafficTuner-v2";
     state.imports.push({ id, name, line: "Queued.", percent: 0 });
-    note(`Import started from ${source === "folder" ? "a folder" : "an archive"}: ${name}.`);
+    note(`Import ${name}.`);
 
     IMPORT_STEPS.forEach((step, index) => {
       later(
@@ -220,14 +232,18 @@ export function createMockApp() {
         state.mods.push({
           id,
           name,
-          kind: source === "folder" ? "Binary" : "Asi",
+          kind: source === "folder" ? "Binary" : "ASI",
           game: "MostWanted",
           files: source === "folder" ? 62 : 3,
           size: source === "folder" ? "48 MB" : "1 MB",
           enabled: true,
         });
         state.selectedId = id;
-        markPending(`${name} added to the store.`);
+        markPending(
+          `The import added "${name}" for MostWanted. The kind is ${
+            source === "folder" ? "Binary" : "ASI"
+          }, and it holds ${source === "folder" ? 62 : 3} files.`,
+        );
       },
       320 * (IMPORT_STEPS.length + 1),
     );
@@ -253,8 +269,11 @@ export function createMockApp() {
       state.deployedFiles = state.mods
         .filter((m) => m.enabled)
         .reduce((sum, m) => sum + Math.min(m.files, 6), 0);
-      state.conflictsCheckedAt = `Checked at ${stamp()}. ${state.conflicts.length} conflicts.`;
-      note(`Deploy finished. ${state.deployedFiles} files from mods.`);
+      state.conflictsCheckedAt = `The check ran at ${stamp()}.`;
+      note(
+        `The deploy put ${state.deployedFiles} files in place: ${state.deployedFiles} by HardLink.`,
+      );
+      note("Ready.");
     });
   }
 
@@ -262,7 +281,7 @@ export function createMockApp() {
     run("revert", REVERT_STEPS, () => {
       state.pending = true;
       state.deployedFiles = 0;
-      note("Revert finished. No mod is in place.");
+      note("Ready.");
     });
   }
 
@@ -273,20 +292,39 @@ export function createMockApp() {
   function cancelWork() {
     if (!state.busy) return;
     clearTimers();
-    note(`${state.busy === "deploy" ? "Deploy" : "Revert"} cancelled. Nothing was swapped.`);
+    note("CANCELED. The game directory did not change.");
     state.busy = null;
   }
 
-  function chooseLoader(proxy, supplier) {
-    state.loaders.forEach((loader) => {
-      if (loader.proxy === proxy) loader.settled = loader.supplier === supplier;
-    });
-    markPending(`${proxy} answered: ${supplier} supplies it.`);
+  /*
+    The real button opens a choice window that lists every candidate and an "ask me again"
+    row. One press here steps to the next candidate, which is the same answer with no
+    dialog in the way.
+  */
+  function chooseLoader(proxy) {
+    const loader = state.loaders.find((l) => l.proxy === proxy);
+    if (!loader) return;
+
+    if (loader.candidates.length === 1) {
+      note(`${proxy}: one mod supplies this file, so there is nothing to choose.`);
+      return;
+    }
+
+    const at = loader.candidates.findIndex((c) => c.mod === loader.supplier);
+    const next = loader.candidates[(at + 1) % loader.candidates.length];
+
+    loader.supplier = next.mod;
+    markPending(`${proxy}: the profile now names "${next.mod}". Deploy to place that file.`);
   }
 
+  /*
+    The real button runs RefreshMods, which lists the mod store again and then runs the
+    conflict check and the loader scan. The conflict check alone never saw a mod folder
+    that the user added or deleted outside the window.
+  */
   function refreshConflicts() {
-    state.conflictsCheckedAt = `Checked at ${stamp()}. ${state.conflicts.length} conflicts.`;
-    note("Mod store read again. The conflict list is current.");
+    state.conflictsCheckedAt = `The check ran at ${stamp()}.`;
+    note(`${state.mods.length} mods, ${enabledCount.value} enabled.`);
   }
 
   function dismissError() {

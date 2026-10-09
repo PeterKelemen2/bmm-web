@@ -32,25 +32,72 @@ const tabs = computed(() => [
 
 const variants = computed(() => state.variants[state.selectedId] ?? []);
 
+/* One file or many, one option or many. LoadVariants and OptionsHeader both read these. */
+function describeFiles(count) {
+  return count === 1 ? "one file" : `${count} files`;
+}
+
 const detailsHeader = computed(() => {
-  if (!selectedMod.value) return "No mod is selected.";
-  if (!variants.value.length)
-    return `"${selectedMod.value.name}" is an ${selectedMod.value.kind} mod. It ships one part and asks nothing.`;
-  return `"${selectedMod.value.name}" ships ${variants.value.length} variants.`;
+  const mod = selectedMod.value;
+  if (!mod) return "Select a mod.";
+
+  /* A mod of another kind asks nothing, and the sentence never puts the kind before "mod". */
+  if (!variants.value.length) {
+    return `"${mod.name}" asks nothing. The kind is ${mod.kind}, and it holds ${describeFiles(mod.files)}.`;
+  }
+
+  return variants.value.length === 1
+    ? `"${mod.name}" holds one variant. Switch it on to apply it.`
+    : `"${mod.name}" holds ${variants.value.length} variants. Switch on any number.`;
 });
 
 const settingsFile = computed(() => state.settings[state.selectedId] ?? null);
 
+/*
+  The header counts the files and the answers, the same way OptionsHeader does. It read a
+  fixed string before, and that string said "ships 1 .ini files" whatever the rows held.
+*/
 const settingsHeader = computed(() => {
-  if (!selectedMod.value) return "No mod is selected.";
-  return settingsFile.value?.header ?? `"${selectedMod.value.name}" ships no .ini files.`;
+  const mod = selectedMod.value;
+  if (!mod) return "Select a mod to see its options.";
+
+  const entry = settingsFile.value;
+  if (!entry) return `"${mod.name}" ships no .ini file, so there is nothing to change here.`;
+
+  const files = entry.files.length === 1 ? "one .ini file" : `${entry.files.length} .ini files`;
+  const answered = entry.files.reduce(
+    (sum, file) =>
+      sum +
+      file.sections.reduce((n, section) => n + section.rows.filter((r) => r.changed).length, 0),
+    0,
+  );
+
+  if (!answered) return `"${mod.name}" ships ${files}, all at their shipped values.`;
+
+  const options = answered === 1 ? "One option" : `${answered} options`;
+  return `"${mod.name}" ships ${files}. ${options} changed. Deploy to apply them.`;
 });
 
 const loaderHeader = computed(() =>
   loaderNeedsAnswer.value
-    ? "Two mods ship a file at the same loader path. Choose which one the game directory keeps."
-    : "Every loader path has an answer.",
+    ? "More than one mod supplies a loader file. Choose one, then deploy."
+    : `${state.loaders.length} loader files, each with one supplier.`,
 );
+
+/* The two lines of a loader row, from LoaderRowViewModel.Supplier and .Detail. */
+function supplierLine(loader) {
+  const winner = loader.candidates.find((c) => c.mod === loader.supplier);
+  if (winner) return `"${winner.mod}", ${winner.identity}`;
+  return `${loader.candidates.length} mods supply this file. Choose one, then deploy.`;
+}
+
+function detailLine(loader) {
+  if (loader.candidates.length === 1) return "One supplier. Nothing to choose.";
+  if (loader.sameFile) {
+    return `${loader.candidates.length} suppliers, every copy identical. The choice changes nothing.`;
+  }
+  return `${loader.candidates.length} suppliers, and the copies differ. A change needs a new deploy.`;
+}
 
 /*
   Every editor of a .ini row is a guess made from the value alone, so each row keeps the
@@ -138,10 +185,6 @@ function resetRow(file, row) {
             />
           </div>
         </BmmListRow>
-
-        <p v-if="!variants.length" class="text-hint text-text-secondary">
-          An Asi mod drops its files beside the game binary. Nothing to choose.
-        </p>
       </div>
     </div>
 
@@ -169,10 +212,15 @@ function resetRow(file, row) {
               {{ section.name }}
             </p>
             <div class="rounded-bmm-card border border-border-default bg-surface-raised p-1.5">
+              <!--
+                A minimum height holds a check box row and a text box row at one size. A
+                text box carries a border and a padding and a check box carries a 16 pixel
+                box, so a mixed list drew an uneven rhythm without it.
+              -->
               <div
                 v-for="row in section.rows"
                 :key="row.key"
-                class="mb-1 flex items-center gap-1.5"
+                class="mb-1 flex min-h-7 items-center gap-1.5"
               >
                 <span class="min-w-[90px] flex-1 text-body break-words text-text-primary">{{
                   row.key
@@ -185,7 +233,11 @@ function resetRow(file, row) {
                 <BmmHelpMarker :text="row.comment" />
                 <span v-if="!row.comment" class="size-[18px]" />
 
-                <div class="w-[130px] shrink-0">
+                <!--
+                  110 pixels and no longer 130. The key column takes what the three other
+                  columns leave, and 130 left a long key too little room to stay on one line.
+                -->
+                <div class="w-[110px] shrink-0">
                   <BmmCheckbox
                     v-if="editorOf(row) === 'flag'"
                     :model-value="row.value"
@@ -219,10 +271,6 @@ function resetRow(file, row) {
             </div>
           </div>
         </div>
-
-        <p v-if="!settingsFile" class="text-hint text-text-secondary">
-          A mod with no .ini beside its plugin has nothing to show here.
-        </p>
       </div>
     </div>
 
@@ -235,21 +283,23 @@ function resetRow(file, row) {
       <div class="bmm-scroll min-h-0 flex-1 overflow-y-auto pr-0.5">
         <BmmListRow
           v-for="(loader, index) in state.loaders"
-          :key="`${loader.proxy}-${loader.supplier}`"
+          :key="loader.proxy"
           :last="index === state.loaders.length - 1"
         >
           <div class="flex items-start gap-2">
             <div class="min-w-0 flex-1">
               <p class="text-body font-bold text-text-primary">{{ loader.proxy }}</p>
-              <p class="mt-0.5 text-body text-text-primary">{{ loader.supplier }}</p>
-              <p class="mt-0.5 text-hint text-text-secondary">{{ loader.detail }}</p>
+              <p class="mt-0.5 text-body break-words text-text-primary">
+                {{ supplierLine(loader) }}
+              </p>
+              <p class="mt-0.5 text-hint text-text-secondary">{{ detailLine(loader) }}</p>
             </div>
-            <BmmButton
-              :kind="loader.settled ? 'primary' : 'default'"
-              :disabled="loader.settled"
-              @click="chooseLoader(loader.proxy, loader.supplier)"
-              >{{ loader.settled ? "Chosen" : "Choose" }}</BmmButton
-            >
+            <!--
+              The button never gives itself a done state. This row never picks a supplier on
+              its own, because a proxy that forwards wrongly breaks sound or input and only
+              the user knows which build their setup needs.
+            -->
+            <BmmButton @click="chooseLoader(loader.proxy)">Choose</BmmButton>
           </div>
         </BmmListRow>
       </div>
@@ -266,7 +316,7 @@ function resetRow(file, row) {
         <p class="flex-1 text-hint text-text-secondary">{{ state.conflictsCheckedAt }}</p>
         <BmmButton
           kind="quiet"
-          title="Read the mod store again, after an edit made outside this application."
+          title="Read the mod store again. Use this after you change a mod folder outside this application."
           @click="refreshConflicts"
           >Check again</BmmButton
         >

@@ -201,7 +201,7 @@ function onGameChange(game) {
           v-if="state.pending"
           inline
           tone="warning"
-          text="This profile has changes that the game directory does not hold. Deploy to apply them."
+          text="Changes not deployed yet."
           class="min-w-0 flex-1"
         />
         <div v-else class="flex-1" />
@@ -210,10 +210,22 @@ function onGameChange(game) {
         Cancel shows only while an operation runs. A user with no Cancel button ends the
         process instead, and an ended deploy is what damaged a vanilla baseline before.
       -->
-        <BmmButton v-if="state.busy" kind="dangerOutline" @click="cancelWork">Cancel</BmmButton>
+        <!--
+          One floor for all three. The real row carried 90, 100, and 120, and the label of
+          Revert takes it past 100 on its own.
+        -->
+        <BmmButton
+          v-if="state.busy"
+          kind="dangerOutline"
+          class="min-w-25!"
+          title="Stop the operation that runs now. It stops at its next safe point."
+          @click="cancelWork"
+          >Cancel</BmmButton
+        >
         <BmmButton
           kind="successOutline"
           class="min-w-25!"
+          title="Deploy the profile into the game. Ctrl+Enter does the same."
           :busy="state.busy === 'deploy'"
           :disabled="!!state.busy"
           @click="deploy"
@@ -221,7 +233,8 @@ function onGameChange(game) {
         >
         <BmmButton
           kind="dangerOutline"
-          class="min-w-30!"
+          class="min-w-25!"
+          title="Put the vanilla state back into the game directory. This removes every mod."
           :busy="state.busy === 'revert'"
           :disabled="!!state.busy"
           @click="revert"

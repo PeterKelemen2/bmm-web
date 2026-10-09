@@ -31,7 +31,7 @@ export const MODS = [
   {
     id: "display",
     name: "AsphaltFix.DisplayPatch",
-    kind: "Asi",
+    kind: "ASI",
     game: "MostWanted",
     files: 4,
     size: "11 MB",
@@ -40,7 +40,7 @@ export const MODS = [
   {
     id: "extras",
     name: "NeonExtras.v4.2.0.881",
-    kind: "Asi",
+    kind: "ASI",
     game: "MostWanted",
     files: 4,
     size: "2 MB",
@@ -50,7 +50,7 @@ export const MODS = [
     /* An import that carried no name of its own takes the head of its hash. */
     id: "textures",
     name: "9fd21a-Chrome Texture Support",
-    kind: "Asi",
+    kind: "ASI",
     game: "MostWanted",
     files: 8,
     size: "982 KB",
@@ -59,7 +59,7 @@ export const MODS = [
   {
     id: "mirrors",
     name: "MirrorWorks.Reflections",
-    kind: "Asi",
+    kind: "ASI",
     game: "MostWanted",
     files: 2,
     size: "254 KB",
@@ -80,14 +80,14 @@ export const MODS = [
     kind: "Binary",
     game: "MostWanted",
     files: 1205,
-    size: "1066 MB",
+    size: "1.0 GB",
     enabled: true,
     route: "Container engine",
   },
 ];
 
 /*
-  The Mod tab. An Asi mod ships one part and no questions, so it names no variant. A
+  The Mod tab. An ASI mod ships one part and no questions, so it names no variant. A
   Binary mod ships several, and its script asks a question for some of them.
 */
 export const VARIANTS = {
@@ -146,7 +146,6 @@ export const VARIANTS = {
 */
 export const SETTINGS_FILES = {
   display: {
-    header: '"AsphaltFix.DisplayPatch" ships 1 .ini files, all at their shipped values.',
     files: [
       {
         name: "AsphaltFix.DisplayPatch.ini",
@@ -220,7 +219,6 @@ export const SETTINGS_FILES = {
     ],
   },
   extras: {
-    header: '"NeonExtras.v4.2.0.881" ships 1 .ini files, 2 keys away from their shipped values.',
     files: [
       {
         name: "NeonExtras.ini",
@@ -268,21 +266,19 @@ export const SETTINGS_FILES = {
 export const LOADERS = [
   {
     proxy: "vorbisFile.dll",
-    supplier: "AsphaltFix.DisplayPatch",
-    detail: "ASI loader build 1.5 · 246 KB · the file the game directory holds now.",
-    settled: false,
-  },
-  {
-    proxy: "vorbisFile.dll",
-    supplier: "9fd21a-Chrome Texture Support",
-    detail: "ASI loader build 1.7 · 251 KB · a newer build of the same loader.",
-    settled: false,
+    candidates: [
+      { mod: "AsphaltFix.DisplayPatch", identity: "ASI loader build 1.5, 246 KB" },
+      { mod: "9fd21a-Chrome Texture Support", identity: "ASI loader build 1.7, 251 KB" },
+    ],
+    /* No answer yet. The deploy stops and asks until the profile names one. */
+    supplier: null,
+    sameFile: false,
   },
   {
     proxy: "dinput8.dll",
+    candidates: [{ mod: "NeonExtras.v4.2.0.881", identity: "ASI loader build 2.0, 397 KB" }],
     supplier: "NeonExtras.v4.2.0.881",
-    detail: "ASI loader build 2.0 · 397 KB · no other mod ships this path.",
-    settled: true,
+    sameFile: false,
   },
 ];
 
@@ -297,22 +293,25 @@ export const CONFLICTS = [
 ];
 
 export const LOG = [
-  "08:44:02  BlackBox Mod Manager 0.1.0",
-  "08:44:02  Game: Need for Speed Most Wanted (D:/Games/NFS Most Wanted)",
-  "08:44:02  Mod store: D:/BMM/store — 6 mods, 1673 files",
-  '08:44:03  Profile "Default" loaded. 6 mods, 6 enabled.',
-  "08:44:03  Loader contest at vorbisFile.dll has no answer. 2 suppliers.",
-  "08:46:51  Deploy started. Staging into D:/BMM/workspace/staging.",
-  "08:46:51  Vanilla baseline verified. 3417 files, 2.1 GB.",
-  "08:47:14  AsphaltFix.DisplayPatch — 4 files linked.",
-  "08:47:14  NeonExtras.v4.2.0.881 — 4 files linked.",
-  "08:47:15  9fd21a-Chrome Texture Support — 8 files linked.",
-  "08:47:15  MirrorWorks.Reflections — 2 files linked.",
-  "08:47:38  RoadVista-2048x-Deluxe — 255 files through the container engine.",
-  "08:48:02  HudForge08152025b — 1205 files through the container engine.",
-  "08:48:09  6 conflicts. A later mod wins each one.",
-  "08:48:11  Staging swapped into place. 17 files from mods.",
-  "08:48:11  Deploy finished in 1 minute 20 seconds.",
+  "This build is version 0.1.0.",
+  "The window renders in hardware mode, because this process runs on Windows.",
+  "The application data directory is C:/Users/You/AppData/Roaming/BlackBoxModManager.",
+  "The machine data directory is C:/Users/You/AppData/Local/BlackBoxModManager.",
+  "The mod store is D:/BMM/store. The settings name that place.",
+  "This build manages 6 games: Need for Speed Underground (Underground1), Need for Speed Underground 2 (Underground2), Need for Speed Most Wanted (MostWanted), Need for Speed Carbon (Carbon), Need for Speed ProStreet (Prostreet), Need for Speed Undercover (Undercover).",
+  "vorbisFile.dll: 2 mods supply this file, and the profile names none.",
+  'Deploy the profile "Default".',
+  "The snapshot holds 3417 files and 2148 MB.",
+  "The link engine deploys 4 mods.",
+  "AsphaltFix.DisplayPatch: 4 files by HardLink.",
+  "NeonExtras.v4.2.0.881: 4 files by HardLink.",
+  "9fd21a-Chrome Texture Support: 8 files by HardLink.",
+  "MirrorWorks.Reflections: 2 files by HardLink.",
+  "The container engine deploys 2 mods.",
+  "The container engine applied 3 variants, rewrote 2 containers, and wrote 1460 files.",
+  "The verify checked 3417 files and found no problem.",
+  "The deploy put 17 files in place: 17 by HardLink.",
+  "Ready.",
 ];
 
 export const PATHS = [

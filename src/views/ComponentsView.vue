@@ -130,8 +130,8 @@ const MENU_ITEMS = [
   {
     label: "Deploy this mod with",
     children: [
-      { label: "The choice of the profile", checked: true },
-      { label: "The container engine" },
+      { label: "Profile default", checked: true },
+      { label: "Container engine" },
       { label: "Binary 2.8.3" },
     ],
   },
@@ -150,7 +150,7 @@ const TABS = [
 const ROW = {
   id: "demo",
   name: "AsphaltFix.DisplayPatch",
-  kind: "Asi",
+  kind: "ASI",
   game: "MostWanted",
   files: 4,
   size: "11 MB",
@@ -164,7 +164,7 @@ const CONTAINER_ROW = {
   name: "HudForge08152025b",
   kind: "Binary",
   files: 1205,
-  size: "1066 MB",
+  size: "1.0 GB",
   route: "Container engine",
 };
 
@@ -568,9 +568,7 @@ function toggleBusy() {
           </SpecRow>
 
           <SpecRow label="An options row — key, marker, editor, and the way back">
-            <span class="min-w-[90px] flex-1 text-body text-text-primary"
-              >HudRatioLock</span
-            >
+            <span class="min-w-[90px] flex-1 text-body text-text-primary">HudRatioLock</span>
             <BmmHelpMarker text="Auto, or a ratio such as 16:9. Auto reads the window." />
             <div class="w-[130px]"><BmmTextBox :model-value="'Auto'" /></div>
             <BmmCheckbox :model-value="false" label="Text" title="Edit the raw value." />
