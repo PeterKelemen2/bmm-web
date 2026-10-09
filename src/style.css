@@ -131,6 +131,19 @@ body {
   cursor: grabbing !important;
 }
 
+/*
+  While the splitter is being dragged. The class goes on the root element, because the
+  pointer leaves the handle and both rules have to hold wherever it lands.
+
+  It pins one cursor for the whole drag and stops a text selection, the same way
+  .bmm-dragging does for the row drag above.
+*/
+.bmm-resizing,
+.bmm-resizing * {
+  user-select: none !important;
+  cursor: col-resize !important;
+}
+
 /* Scroll-reveal: hidden until the `reveal-in` class is applied */
 .reveal {
   opacity: 0;
